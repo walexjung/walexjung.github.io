@@ -1,5 +1,0 @@
-MN-B48 | V13 | 공개 프리데모 1장 1~2막 전용
-act_count=2 room_count=5
-후기 막 JSON 및 비사용 그래픽·리소스 제외(build_public_demo_mn.py)
-pck_bytes=64274720
-aa183897f1dec8246ba980365f49d30391c9d6b735b4153bfb8d99b37de994f5  myeongnyang-demo/index.pck
