@@ -1,0 +1,140 @@
+name: "MN-B56 verified full test and filtered demo site deployment"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/mn-b56-release-patches/manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment:
+      name: github-pages
+      url: https://walexjung.github.io/myeongnyang-test/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: "Install xdelta3"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xdelta3 >/dev/null
+      - name: "Verify binary patch pieces, reconstruct both tested PCKs and WASM"
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib, re, subprocess
+          stage=pathlib.Path('.github/mn-b56-release-patches')
+          m=json.loads((stage/'manifest.json').read_text(encoding='utf-8'))
+          assert m['version']=='MN-B56'
+          assert set(m['patches'])=={'demo','test','wasm'}
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          new_data={}
+          for kind in ['test','demo','wasm']:
+              desc=m['patches'][kind]
+              chunkdir=stage/kind
+              parts=sorted(chunkdir.glob('*.b64'))
+              expect=m['pieces'][kind]
+              assert len(parts)==expect,(kind,len(parts),expect)
+              assert [f.name for f in parts]==[f'{i:03d}.b64' for i in range(expect)]
+              payload=base64.b64decode(''.join(p.read_text().strip() for p in parts),validate=True)
+              patch=pathlib.Path('/tmp')/f'mn-b56-{kind}.xdelta'
+              patch.write_bytes(payload)
+              assert len(payload)==desc['patch_bytes'] and sha(patch)==desc['patch_sha256'],kind+' patch'
+              old=pathlib.Path('myeongnyang-demo/index.pck' if kind=='demo' else 'myeongnyang-test/index.pck' if kind=='test' else 'myeongnyang-test/index.wasm')
+              assert old.stat().st_size==desc['old_bytes'] and sha(old)==desc['old_sha256'],kind+' old base'
+              new=pathlib.Path('/tmp')/f'mn-b56-{kind}-new'
+              subprocess.run(['xdelta3','-d','-s',str(old),str(patch),str(new)],check=True)
+              assert new.stat().st_size==desc['new_bytes'] and sha(new)==desc['new_sha256'],kind+' new file'
+              new_data[kind]=new
+              print('PATCH_VERIFIED',kind,desc['old_bytes'],'->',desc['new_bytes'],desc['new_sha256'])
+          # Validate the new Godot JS before touching existing public files.
+          js=(stage/'index.js.txt').read_bytes()
+          source_blob=hashlib.sha1(b'blob '+str(len(js)).encode()+b'\0'+js).hexdigest()
+          assert source_blob==m['js_git_blob_sha'],source_blob
+          assert b'Godot' in js or b'godot' in js
+          # After all validations succeed, update the two public folders together.
+          for kind in ['test','demo']:
+              folder=pathlib.Path('myeongnyang-'+kind)
+              (folder/'index.pck').write_bytes(new_data[kind].read_bytes())
+              (folder/'index.wasm').write_bytes(new_data['wasm'].read_bytes())
+              (folder/'index.js').write_bytes(js)
+              html=(folder/'index.html').read_text(encoding='utf-8')
+              match=re.search(r'const GODOT_CONFIG = (\{.*?\});',html)
+              assert match,folder
+              cfg=json.loads(match.group(1))
+              cfg['fileSizes']['index.pck']=new_data[kind].stat().st_size
+              cfg['fileSizes']['index.wasm']=new_data['wasm'].stat().st_size
+              cfg['args']=['--','--demo'] if kind=='demo' else []
+              html=html[:match.start(1)]+json.dumps(cfg,ensure_ascii=False,separators=(',',':'))+html[match.end(1):]
+              assert 'mn-enable-audio' in html
+              html=re.sub(r'<meta name="game-build"[^>]*>',f'<meta name="game-build" content="MN-B56' + ('-Demo-1-1-1-2' if kind=='demo' else '') + '">',html)
+              html=re.sub(r'<meta name="game-build-date"[^>]*>','<meta name="game-build-date" content="2026-12-02">',html)
+              html=re.sub(r'<meta name="mn-build"[^>]*>\s*','',html)
+              html=html.replace('</head>',f'<meta name="mn-build" content="MN-B56">\n</head>',1)
+              if kind=='test' and 'name="robots"' not in html:html=html.replace('</head>','<meta name="robots" content="noindex, nofollow">\n</head>',1)
+              (folder/'index.html').write_text(html,encoding='utf-8')
+              (folder/'RELEASE.json').write_text(json.dumps({'game':'명량: 난중일기','build':'MN-B56','type':kind,'scope':'1-1 and 1-2 only' if kind=='demo' else '25 acts','source_repo':'walexjung/myeongnyang','source_commit':m['source_commit'],'pck_bytes':new_data[kind].stat().st_size,'pck_sha256':sha(new_data[kind]),'wasm_sha256':sha(new_data['wasm'])},ensure_ascii=False,indent=2)+'\n')
+          # Update the existing demo-version marker; the old marker is retired separately.
+          (pathlib.Path('myeongnyang-demo')/'DEMO_BUILD_MN-B56.txt').write_text('MN-B56 / V21 public filtered preview\nacts=1-1,1-2 only\nNo later chapter data or graphics\n')
+          print('MN_B56_SITE_RECONSTRUCTED_OK')
+          PY
+      - name: "Commit only the verified Myeongnyang full-test and demo files; remove transfer parts"
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f myeongnyang-demo/index.pck myeongnyang-demo/index.wasm myeongnyang-demo/index.js myeongnyang-demo/index.html myeongnyang-demo/RELEASE.json myeongnyang-demo/DEMO_BUILD_MN-B56.txt
+          git add -f myeongnyang-test/index.pck myeongnyang-test/index.wasm myeongnyang-test/index.js myeongnyang-test/index.html myeongnyang-test/RELEASE.json
+          git rm -r -- .github/mn-b56-release-patches
+          if test -f myeongnyang-demo/DEMO_BUILD_MN-B55.txt; then git rm myeongnyang-demo/DEMO_BUILD_MN-B55.txt; fi
+          git diff --cached --stat
+          git commit -m "명량 MN-B56: 25막 웹테스트 및 1~2막 공개 데모 검증 배포"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: "Prepare unchanged other games and update Pages deployment"
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          tar --exclude=.git --exclude=.github -cf - . | (cd "$RUNNER_TEMP/pages-site" && tar -xf -)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+      - uses: actions/deploy-pages@v4
+      - name: "Check live 2 game URLs and exact PCK checksums"
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          for kind in ('test','demo'):
+              d=pathlib.Path('myeongnyang-'+kind)
+              m=json.loads((d/'RELEASE.json').read_text())
+              assert m['build']=='MN-B56' and (d/'index.pck').stat().st_size==m['pck_bytes']
+              assert hashlib.sha256((d/'index.pck').read_bytes()).hexdigest()==m['pck_sha256']
+              assert 'MN-B56' in (d/'index.html').read_text()
+              print('LOCAL_RELEASE_VERIFIED',kind,m['pck_bytes'],m['pck_sha256'])
+          PY
+          for kind in test demo; do
+            url="https://walexjung.github.io/myeongnyang-$kind/"
+            echo "LIVE URL $url"
+            matched=0
+            for n in 1 2 3 4 5 6 7 8; do
+              if curl -fsSL --max-time 35 "$url?mn_b56=$GITHUB_RUN_ID-$n" -o /tmp/mn-b56-live.html && grep -Fq 'MN-B56' /tmp/mn-b56-live.html; then matched=1;break;fi
+              sleep 9
+            done
+            test "$matched" -eq 1 || { echo "::error::Live MN-B56 HTML not yet visible: $kind"; exit 1; }
+            echo "LIVE_MN_B56_HTML_OK $kind"
+          done
