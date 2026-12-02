@@ -1,10 +1,11 @@
 {
   "game": "노량: 마지막 일기",
-  "build": "NR-B05",
-  "date": "2026-11-27",
+  "build": "NR-B09",
+  "plan": "V07",
+  "date": "2026-12-02",
   "source_repo": "walexjung/noryang",
-  "plan": "V06",
-  "art": "first-pass",
+  "source_commit": "79ec2ec163451796741cc918eef04a91df7b1cdb",
+  "build_run": 46842351057,
   "bundle": "normal",
-  "pck_sha256": "146868a6ccab983c661f166bd43e77b3e616ddb31c13f605c573065bc20e02c1"
+  "pck_sha256": "e9fb93fffba04aa4ea566ce7573000889a65c2fcb41845703ea6971bff6d3c69"
 }
