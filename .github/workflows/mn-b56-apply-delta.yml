@@ -1,0 +1,107 @@
+name: "MN-B56 apply verified web deltas to demo and full test"
+
+on:
+  push:
+    paths:
+      - ".github/workflows/mn-b56-apply-delta.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mn-b56-public-site-deploy
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install verified binary delta reader
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xdelta3 >/dev/null
+      - name: Apply exact MN-B56 packages; retain web audio UI
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib,re,subprocess
+          P=pathlib.Path
+          bridge=P("mn-b56-bridge")
+          m=json.loads((bridge/"manifest.json").read_text())
+          assert m["version"]=="MN-B56"
+          def sha(path):
+              h=hashlib.sha256()
+              with open(path,"rb") as f:
+                  for part in iter(lambda:f.read(8*1024*1024),b""):h.update(part)
+              return h.hexdigest()
+          def decode(name):
+              files=sorted(bridge.glob(f"{name}-*.b64"))
+              assert files,(name,"patch chunks missing")
+              b=base64.b64decode("".join(p.read_text() for p in files),validate=True)
+              out=P("/tmp")/f"mn_b56_{name}.xdelta"
+              out.write_bytes(b)
+              assert sha(out)==m["patches"][name]["patch_sha256"],(name,"corrupt patch")
+              return out
+          def apply(old,patchinfo,patch,new):
+              assert old.stat().st_size==patchinfo["old_bytes"],("Wrong live package size",old)
+              assert sha(old)==patchinfo["old_sha256"],("Live PCK/WASM differs from expected",old)
+              subprocess.run(["xdelta3","-d","-s",str(old),str(patch),str(new)],check=True)
+              assert new.stat().st_size==patchinfo["new_bytes"],("Wrong rebuilt file size",new)
+              assert sha(new)==patchinfo["new_sha256"],("Rebuilt SHA256 differs",new)
+              os.replace(new,old)
+          for mode in ("demo","test"):
+              p=P("myeongnyang-demo" if mode=="demo" else "myeongnyang-test")
+              old=p/"index.pck"
+              apply(old,m["patches"][mode],decode(mode),P("/tmp")/f"mn_b56_new_{mode}.pck")
+              print("MN_B56_PCK_OK",mode,old.stat().st_size,sha(old))
+          wasm_patch=decode("wasm")
+          for mode in ("demo","test"):
+              p=P("myeongnyang-demo" if mode=="demo" else "myeongnyang-test")
+              old=p/"index.wasm"
+              apply(old,m["patches"]["wasm"],wasm_patch,P("/tmp")/f"mn_b56_new_{mode}.wasm")
+              print("MN_B56_WASM_OK",mode,old.stat().st_size,sha(old))
+          jsbytes=base64.b64decode((bridge/"engine-js.b64").read_text(),validate=True)
+          js_tmp=P("/tmp/mn-b56-engine-js")
+          js_tmp.write_bytes(jsbytes)
+          gitsha=subprocess.check_output(["git","hash-object",str(js_tmp)],text=True).strip()
+          assert gitsha==m["js_blob_sha"],("Unexpected engine JS",gitsha)
+          for mode in ("demo","test"):
+              folder=P("myeongnyang-demo" if mode=="demo" else "myeongnyang-test")
+              (folder/"index.js").write_bytes(jsbytes)
+              html=folder/"index.html"
+              text=html.read_text(encoding="utf-8")
+              text,n1=re.subn(r'"index.pck":\d+',f'"index.pck":{m["patches"][mode]["new_bytes"]}',text)
+              text,n2=re.subn(r'"index.wasm":\d+',f'"index.wasm":{m["patches"]["wasm"]["new_bytes"]}',text)
+              assert n1==1 and n2==1,("Godot package size entries missing",mode,n1,n2)
+              version="MN-B56-Demo-1-1-1-2" if mode=="demo" else "MN-B56"
+              text,num=re.subn(r'(<meta name="game-build" content=")[^"]+(">)',lambda mm:mm.group(1)+version+mm.group(2),text,count=1)
+              if num!=1:
+                  text=text.replace("</head>",f'<meta name="game-build" content="{version}"></head>',1)
+              if mode=="test":
+                  text=re.sub(r'<title>[^<]*</title>','<title>명량: 난중일기 — 전체 테스트판 MN-B56</title>',text,count=1)
+                  text=re.sub(r'<meta name="game-build-date" content="[^"]*">','<meta name="game-build-date" content="2026-12-02">',text,count=1)
+                  assert 'noindex, nofollow' in text
+              else:
+                  text=re.sub(r'<title>[^<]*</title>','<title>명량: 난중일기 — 프리데모 MN-B56</title>',text,count=1)
+                  marker=folder/"DEMO_BUILD_MN-B55.txt"
+                  if marker.exists():marker.unlink()
+                  (folder/"DEMO_BUILD_MN-B56.txt").write_text(
+                      f"MN-B56 공개 프리데모(1-1·1-2) — PCK {m['patches']['demo']['new_bytes']} B\n",encoding="utf-8")
+                  assert '"--demo"' in text,"Demo runtime flag disappeared"
+              assert "mn-enable-audio" in text,"Audio unlock UI must be preserved"
+              html.write_text(text,encoding="utf-8")
+              print("MN_B56_HTML_OK",mode)
+          PY
+      - name: Remove transport files and publish verified version
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r --quiet mn-b56-bridge
+          git add -A myeongnyang-demo myeongnyang-test
+          git diff --cached --stat
+          git commit -m "명량 MN-B56: 공개 웹데모·전체 웹테스트·실행 엔진 동기화"
+          git push origin HEAD:main

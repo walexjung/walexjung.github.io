@@ -1,0 +1,30 @@
+{
+  "version": "MN-B56",
+  "patches": {
+    "demo": {
+      "patch_bytes": 4326780,
+      "patch_sha256": "1ee6e66535b3f8a73c4b70ae65d12a83585ec24fe0fb473b69a505931957798f",
+      "old_bytes": 64277856,
+      "old_sha256": "3f72b1bc6481142c4a0d322fb045112105c06de2e014ea0037fa119a9593ec66",
+      "new_bytes": 71267568,
+      "new_sha256": "822eb7c248598557bfb4e42c498cf1176d098a06cc2db228b6e565cfd77f03bd"
+    },
+    "test": {
+      "patch_bytes": 1340738,
+      "patch_sha256": "8186f1eab055140a35b9aae0cc52e3a017af69c67f2972fe69fbbe796cea0575",
+      "old_bytes": 71162968,
+      "old_sha256": "b0368633896960f9eba2f261f6fd4d85270c7c4bd73253b8865003ab6e1d0168",
+      "new_bytes": 71267520,
+      "new_sha256": "e12b593cacf6462bc01d4958b7b1f1a1c25ec241007be2f0b5c3d1aec37883d3"
+    },
+    "wasm": {
+      "patch_bytes": 2122987,
+      "patch_sha256": "724a6f1ece8f08ae77c1869eb80eb2b4686a55b5f8a91004346b706ca6284e1a",
+      "old_bytes": 39509339,
+      "old_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656",
+      "new_bytes": 39514754,
+      "new_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    }
+  },
+  "js_blob_sha": "c84b7de50f26f0dd21bd4b2885de851a3ea6ff39"
+}
