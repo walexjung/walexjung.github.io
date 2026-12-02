@@ -1,0 +1,14 @@
+{
+  "build": "NR-B09",
+  "plan": "V07",
+  "date": "2026-12-02",
+  "source_repo": "walexjung/noryang",
+  "source_commit": "79ec2ec163451796741cc918eef04a91df7b1cdb",
+  "run_id": 46842351057,
+  "bytes": 5184844,
+  "pieces": 14,
+  "sha256": "e9fb93fffba04aa4ea566ce7573000889a65c2fcb41845703ea6971bff6d3c69",
+  "git_blob_sha": "5e7c66ef9dd7172d7852aa3944dc13a06d9eae67",
+  "wasm_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656",
+  "js_sha256": "68586d6daafc93c6e697b3fb258976874aa7459b8931165ebb1dc3c9614cc42c"
+}

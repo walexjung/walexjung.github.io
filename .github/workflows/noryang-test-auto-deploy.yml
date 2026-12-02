@@ -1,0 +1,98 @@
+name: Noryang verified test auto deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/noryang-test-release/manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: https://walexjung.github.io/noryang-test/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify and assemble approved normal playable pack only
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib, base64, re
+          staging=Path('.github/noryang-test-release')
+          m=json.loads((staging/'manifest.json').read_text())
+          assert re.fullmatch(r'NR-B[0-9]+',m['build'])
+          assert m['source_repo']=='walexjung/noryang'
+          files=sorted(staging.glob('*.b64'))
+          assert len(files)==m['pieces']
+          assert [p.name for p in files]==[f'{i:03d}.b64' for i in range(m['pieces'])]
+          data=base64.b64decode(''.join(p.read_text().strip() for p in files),validate=True)
+          assert len(data)==m['bytes'] and data[:4]==b'GDPC'
+          assert hashlib.sha256(data).hexdigest()==m['sha256']
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==m['git_blob_sha']
+          dest=Path('noryang-test')
+          for name,key in [('index.js','js_sha256'),('index.wasm','wasm_sha256')]:
+              assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==m[key],name
+          for name in ['index.png','index.icon.png','index.apple-touch-icon.png','index.audio.worklet.js','index.audio.position.worklet.js']:
+              assert (dest/name).stat().st_size>0
+          html=(staging/'index.html').read_text()
+          match=re.search(r'const GODOT_CONFIG = (\{.*?\});',html)
+          assert match
+          cfg=json.loads(match.group(1))
+          assert cfg['fileSizes']['index.pck']==len(data)
+          assert cfg['fileSizes']['index.wasm']==(dest/'index.wasm').stat().st_size
+          assert f'<meta name="game-build" content="{m["build"]}">' in html
+          if 'name="robots"' not in html: html=html.replace('</head>','<meta name="robots" content="noindex, nofollow">\n</head>',1)
+          assert 'noindex' in html
+          (dest/'index.pck').write_bytes(data)
+          (dest/'index.html').write_text(html)
+          release={'game':'노량: 마지막 일기','build':m['build'],'plan':m['plan'],'date':m['date'],'source_repo':m['source_repo'],'source_commit':m['source_commit'],'build_run':m['run_id'],'bundle':'normal','pck_sha256':m['sha256']}
+          (dest/'RELEASE.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
+          print('VERIFIED',m['build'],len(data),m['sha256'])
+          PY
+      - name: Commit only test site and clear staging
+        run: |
+          set -euo pipefail
+          git config user.name noryang-test-deploy-bot
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- noryang-test/index.html noryang-test/index.pck noryang-test/RELEASE.json
+          git rm -r -- .github/noryang-test-release
+          git diff --cached --name-only | while IFS= read -r f; do case "$f" in noryang-test/index.html|noryang-test/index.pck|noryang-test/RELEASE.json|.github/noryang-test-release/*) ;; *) exit 1;; esac; done
+          git commit -m 'Deploy verified Noryang test build'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Prepare existing Pages site without changing other projects
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          tar --exclude=.git --exclude=.github -cf - . | (cd "$RUNNER_TEMP/pages-site" && tar -xf -)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+      - uses: actions/deploy-pages@v4
+      - name: Verify live HTML and exact pack checksum
+        run: |
+          set -euo pipefail
+          expected=$(sha256sum noryang-test/index.pck | cut -d' ' -f1)
+          build=$(python3 -c 'import json;print(json.load(open("noryang-test/RELEASE.json"))["build"])')
+          for attempt in 1 2 3 4 5 6 7 8; do
+            url="https://walexjung.github.io/noryang-test"
+            if curl -fsSL --max-time 40 "$url/index.html?v=$GITHUB_RUN_ID-$attempt" -o /tmp/nr-live.html && grep -Fq "content=\"$build\"" /tmp/nr-live.html && curl -fsSL --max-time 60 "$url/index.pck?v=$GITHUB_RUN_ID-$attempt" -o /tmp/nr-live.pck && [ "$(sha256sum /tmp/nr-live.pck | cut -d' ' -f1)" = "$expected" ]; then
+              echo "LIVE_NORYANG_TEST_VERIFIED $build $expected"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Live site checksum not yet verified"
+          exit 1
