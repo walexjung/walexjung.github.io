@@ -1,0 +1,12 @@
+{
+  "game": "한산: 난중일기",
+  "build": "V189",
+  "type": "test",
+  "scope": "4 chapters, 12 acts, 33 rooms, 10 languages",
+  "source_repo": "walexjung/hansan-nanjung",
+  "source_commit": "882d1a0f5abff67afeac0e7061469928467e3885",
+  "pck_bytes": 104481992,
+  "pck_sha256": "7b5efe8fa8c97b13f1a0bc522bf8049b71df712dee8dac3695c0bbc3f28c9721",
+  "wasm_bytes": 39509339,
+  "wasm_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
+}
