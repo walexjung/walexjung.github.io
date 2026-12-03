@@ -1,0 +1,105 @@
+name: Hansan V189 verified test site sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/hansan-v189-release-patches/manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: https://walexjung.github.io/hansan-test/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Install xdelta3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xdelta3 >/dev/null
+      - name: Verify patches and reconstruct V189 full test page
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib, re, subprocess
+          stage=pathlib.Path('.github/hansan-v189-release-patches')
+          m=json.loads((stage/'manifest.json').read_text(encoding='utf-8'))
+          assert m['version']=='V189' and m['target']=='hansan-test'
+          folder=pathlib.Path('hansan-test')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          for filename,desc in m['patches'].items():
+              files=sorted((stage/desc['directory']).glob('*.b64'))
+              assert len(files)==m['pieces'][filename]
+              payload=base64.b64decode(''.join(p.read_text().strip() for p in files),validate=True)
+              assert len(payload)==desc['patch_bytes'] and hashlib.sha256(payload).hexdigest()==desc['patch_sha256']
+              old=folder/filename
+              assert old.stat().st_size==desc['old_bytes'] and sha(old)==desc['old_sha256'],filename+' base'
+              patch=pathlib.Path('/tmp')/(filename+'.xdelta')
+              new=pathlib.Path('/tmp')/('v189-'+filename)
+              patch.write_bytes(payload)
+              subprocess.run(['xdelta3','-d','-s',str(old),str(patch),str(new)],check=True)
+              assert new.stat().st_size==desc['new_bytes'] and sha(new)==desc['new_sha256'],filename+' target'
+              old.write_bytes(new.read_bytes())
+              print('PATCH_VERIFIED',filename,desc['new_bytes'],desc['new_sha256'])
+          for filename,desc in m['files'].items():
+              assert (folder/filename).stat().st_size==desc['bytes'] and sha(folder/filename)==desc['sha256'],filename
+          html=(stage/'index.html.txt').read_text(encoding='utf-8')
+          match=re.search(r'const GODOT_CONFIG = (\\{.*?\\});',html)
+          assert match
+          config=json.loads(match.group(1))
+          config['fileSizes']['index.pck']=(folder/'index.pck').stat().st_size
+          config['fileSizes']['index.wasm']=(folder/'index.wasm').stat().st_size
+          html=html[:match.start(1)]+json.dumps(config,ensure_ascii=False,separators=(',',':'))+html[match.end(1):]
+          html=re.sub(r'<meta name="game-build"[^>]*>','',html)
+          html=html.replace('</head>','<meta name="game-build" content="Hansan-V189-Full-Test">\n<meta name="robots" content="noindex, nofollow">\n</head>',1)
+          (folder/'index.html').write_text(html,encoding='utf-8')
+          release={'game':'한산: 난중일기','build':'V189','type':'test','scope':'4 chapters, 12 acts, 33 rooms, 10 languages','source_repo':m['source_repo'],'source_commit':m['source_commit'],'pck_bytes':(folder/'index.pck').stat().st_size,'pck_sha256':sha(folder/'index.pck'),'wasm_bytes':(folder/'index.wasm').stat().st_size,'wasm_sha256':sha(folder/'index.wasm')}
+          (folder/'RELEASE.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('V189_HANSAN_TEST_READY',json.dumps(release,ensure_ascii=False),flush=True)
+          PY
+      - name: Commit verified V189 web test files and remove transfer patches
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f hansan-test/index.pck hansan-test/index.wasm hansan-test/index.js hansan-test/index.html hansan-test/RELEASE.json
+          git rm -r -- .github/hansan-v189-release-patches
+          git diff --cached --stat
+          git commit -m '한산 V189: 전체 웹시험판 검증 배포'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Deploy GitHub Pages
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          tar --exclude=.git --exclude=.github -cf - . | (cd "$RUNNER_TEMP/pages-site" && tar -xf -)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+      - uses: actions/deploy-pages@v4
+      - name: Verify live V189 test build
+        run: |
+          set -euo pipefail
+          grep -Fq 'Hansan-V189-Full-Test' hansan-test/index.html
+          want=$(sha256sum hansan-test/index.pck | cut -d' ' -f1)
+          for n in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --max-time 45 "https://walexjung.github.io/hansan-test/RELEASE.json?v=$GITHUB_RUN_ID-$n" -o /tmp/hansan-release.json && grep -Fq '"build": "V189"' /tmp/hansan-release.json; then break; fi
+            [ "$n" != 8 ] || { echo 'V189 RELEASE.json not live'; exit 1; }
+            sleep 8
+          done
+          live=$(curl -fsSL --max-time 45 "https://walexjung.github.io/hansan-test/index.pck?v=$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1)
+          test "$live" = "$want"
+          echo "LIVE_V189_PCK_SHA256=$live"
+          curl -fsSL --max-time 45 "https://walexjung.github.io/hansan-test/?v=$GITHUB_RUN_ID" | grep -Fq 'Hansan-V189-Full-Test'
+          echo 'LIVE_HANSAN_V189_TEST_OK https://walexjung.github.io/hansan-test/'
