@@ -1,0 +1,32 @@
+{
+  "version": "V189",
+  "source_commit": "882d1a0f5abff67afeac0e7061469928467e3885",
+  "source_repo": "walexjung/hansan-nanjung",
+  "target": "hansan-test",
+  "patches": {
+    "index.pck": {
+      "old_bytes": 104478204,
+      "old_sha256": "fd3b357a3f963d80b998b19e594f586fd835da5ca20172daeb2aa1a1a79be5ca",
+      "new_bytes": 104481992,
+      "new_sha256": "7b5efe8fa8c97b13f1a0bc522bf8049b71df712dee8dac3695c0bbc3f28c9721",
+      "patch_bytes": 9160113,
+      "patch_sha256": "d7390c4f754fa751e1bc4d8a87c73d757c93e6a0b19db15705808e760809af8e",
+      "directory": "index_pck"
+    }
+  },
+  "files": {
+    "index.wasm": {
+      "bytes": 39509339,
+      "sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656",
+      "unchanged": true
+    },
+    "index.js": {
+      "bytes": 279815,
+      "sha256": "68586d6daafc93c6e697b3fb258976874aa7459b8931165ebb1dc3c9614cc42c",
+      "unchanged": true
+    }
+  },
+  "pieces": {
+    "index.pck": 16
+  }
+}
