@@ -55,7 +55,7 @@ jobs:
           for filename,desc in m['files'].items():
               assert (folder/filename).stat().st_size==desc['bytes'] and sha(folder/filename)==desc['sha256'],filename
           html=(stage/'index.html.txt').read_text(encoding='utf-8')
-          match=re.search(r'const GODOT_CONFIG = (\\{.*?\\});',html)
+          match=re.search(r'const GODOT_CONFIG = (.+?);',html)
           assert match
           config=json.loads(match.group(1))
           config['fileSizes']['index.pck']=(folder/'index.pck').stat().st_size
