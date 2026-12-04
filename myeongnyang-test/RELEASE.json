@@ -1,11 +1,11 @@
 {
   "game": "명량: 난중일기",
-  "build": "MN-B60",
+  "build": "MN-B61",
   "type": "test",
   "scope": "25 acts",
   "source_repo": "walexjung/myeongnyang",
-  "source_commit": "f0a8593643d1bdf3dfeb96eccf9989687b852277",
-  "pck_bytes": 73055116,
-  "pck_sha256": "00d780789ec5a9b001ba7327e9ce29f8c834f3d8e584a3ff6e0a4ea497bb6557",
+  "source_commit": "eb4871d2f1a0312f2e9e1d616ffb44961e7541c6",
+  "pck_bytes": 73054588,
+  "pck_sha256": "761db9eda07e86b424617b04d8ffa42a6611059cb5780cd6521a77c1c344bb11",
   "wasm_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
 }
