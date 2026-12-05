@@ -1,11 +1,11 @@
 {
   "game": "명량: 난중일기",
-  "build": "MN-B67",
+  "build": "MN-B68",
   "type": "demo",
   "scope": "1-1 and 1-2 only",
   "source_repo": "walexjung/myeongnyang",
-  "source_commit": "4c76909104fb5c828c4dc14a88b60cbcde6767a1",
-  "pck_bytes": 81569588,
-  "pck_sha256": "53676ca7f1f7e8dceed06531dfd7ab20c8a82c47c08eac471977f2d7f26af8d6",
+  "source_commit": "4851f18d937b46a163da5bad98addb51c06b76a4",
+  "pck_bytes": 81570676,
+  "pck_sha256": "3bc3ed9f746671f31d59b19e3369ae54dcd20be1866d980f8d06f6ccfe15c6bd",
   "wasm_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
 }
