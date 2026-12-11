@@ -1,0 +1,11 @@
+{
+  "game": "한산: 난중일기",
+  "build": "V223",
+  "type": "demo",
+  "scope": "Chapter 1, acts 1–3, 9 rooms, 10 languages, opening included",
+  "source_commit": "2d29faf",
+  "pck_bytes": 93433992,
+  "pck_sha256": "3761d25a685f1d3b51373bc4618554ac05c5f23a31c52b4b4d2ab0e148de97d1",
+  "wasm_bytes": 39514754,
+  "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+}
