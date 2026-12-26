@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V304",
+  "build": "V306",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "d2d3e64",
-  "note": "V304 rebuild. Demo pack contains only acts 1-1~1-3 data (web_demo_scope.py); art and sound of the act 2-2 and 4-2 mini-games are removed. Internal QA files excluded. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, V128_EN_FIRST_RUN FAILURES 0. Opening re-encoded for the web (theora q6) to keep the pack under 100 MB.",
-  "pck_bytes": 101745640,
-  "pck_sha256": "4cc1d5f2e64b9b69512009086d620ab4a1b5be8f8d4933fecdb1dfda8b0bd72e",
+  "source_commit": "3a15c18",
+  "note": "V306 rebuild. Demo pack contains only acts 1-1~1-3 data (web_demo_scope.py); art and sound of the act 2-2 and 4-2 mini-games are removed. Internal QA files excluded. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, V128_EN_FIRST_RUN FAILURES 0. Opening re-encoded for the web (theora q6) to keep the pack under 100 MB.",
+  "pck_bytes": 101758920,
+  "pck_sha256": "38ce9d8062de60966661c3e4f051b883cb20ba00d7f9de6e72ef0ed8b3140800",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 }

@@ -171,7 +171,7 @@ body {
 		for(let i=0;i<s.length;i+=1048576){const t=atob(s.slice(i,i+1048576));for(let j=0;j<t.length;j++)out[o++]=t.charCodeAt(j);}
 		return out;
 	}
-	const HL_TOTAL=101745640;let hlDone=0;
+	const HL_TOTAL=101758920;let hlDone=0;
 	function hlShow(){const p=Math.min(100,Math.floor(hlDone*100/HL_TOTAL));const f=document.getElementById('hl-fill'),t=document.getElementById('hl-pct');if(f)f.style.width=(p*0.9)+'%';if(t){t.firstChild.textContent=p>=100?'시작하는 중…':'불러오는 중 '+p+'%';t.lastChild.textContent=p>=100?'Starting…':'Loading '+p+'%';}}
 	function part(p){
 		return real(p).then(async r=>{
@@ -195,7 +195,7 @@ body {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":101745640,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":101758920,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
