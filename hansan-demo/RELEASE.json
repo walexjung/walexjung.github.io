@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V261",
+  "build": "V262",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 10 languages, opening included",
-  "source_commit": "8462d21",
+  "source_commit": "40de352",
   "note": "2026-12-19 internal QA files (docs/*, root V12x/V130 QA json·csv, translations made from QA csv) excluded",
-  "pck_bytes": 90999580,
-  "pck_sha256": "2a352852661d91400123a667d9471cea9fea8575a96cfa6bcdb8e24634d5b5e8",
+  "pck_bytes": 90998236,
+  "pck_sha256": "df47d99d6bf6326e21c44562db52efe6cad87f37d7db0c585fa1d036794afc50",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 }
