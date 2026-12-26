@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V262",
+  "build": "V272",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 10 languages, opening included",
-  "source_commit": "40de352",
-  "note": "2026-12-19 internal QA files (docs/*, root V12x/V130 QA json·csv, translations made from QA csv) excluded",
-  "pck_bytes": 90998236,
-  "pck_sha256": "df47d99d6bf6326e21c44562db52efe6cad87f37d7db0c585fa1d036794afc50",
+  "source_commit": "a481d60",
+  "note": "Demo pack contains only acts 1-1~1-3 data: later-chapter map briefings, later-act chain text and non-demo character bios removed (web_demo_scope.py). Internal QA files excluded. Checked: acts=3, rooms=9, briefs=[1-1], later nodes=0, later-story phrases 0, V170_DEMO_PACK_FAILURES 0",
+  "pck_bytes": 76002432,
+  "pck_sha256": "524083512e8a87bb82b2f226364ef482c89d34dc0b6209ba12e17988b719ed5d",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 }
