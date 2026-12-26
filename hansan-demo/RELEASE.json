@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V273",
+  "build": "V278",
   "type": "demo",
-  "scope": "Chapter 1, acts 1–3, 9 rooms, 10 languages, opening included",
-  "source_commit": "4be85ef",
-  "note": "Demo pack contains only acts 1-1~1-3 data (web_demo_scope.py: later briefings, later-act chain text and non-demo character bios removed). Internal QA files excluded. Checked: acts=3, rooms=9, briefs=[1-1], later nodes=0, later-story phrases 0, V170_DEMO_PACK_FAILURES 0",
-  "pck_bytes": 76003552,
-  "pck_sha256": "16e061b7508633d402290b4176ab7353f5ee36e097bfb14339051e84220111ff",
+  "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
+  "source_commit": "6160009",
+  "note": "Final build of the game. Demo pack contains only acts 1-1~1-3 data (web_demo_scope.py). Internal QA files excluded. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, V128_EN_FIRST_RUN FAILURES 0. Opening re-encoded for the web (theora q6) to keep the pack under 100 MB.",
+  "pck_bytes": 95516304,
+  "pck_sha256": "44bc5cd814c7fafc7d132d9d76b0c4b9eedb93c0c7ca3583e3993e7567a69442",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 }
