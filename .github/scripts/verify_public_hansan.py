@@ -4,7 +4,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "0e2c07ae8b7deabd3698b61f246ef8b716fc39ca2a96d582f8dca921a288e6a8"
+ALLOWED_PCK_SHA256 = "41685006da7ddbb5809b3251b8923862d89f4226d891eba452e201a1aa0f8924"
 FORBIDDEN = ("hansan-test", "hansan-cjk-qa",
              ".github/hansan-v189-release-patches", ".github/hansan-v190-release-patches")
 
