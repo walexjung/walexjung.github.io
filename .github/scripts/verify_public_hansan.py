@@ -1,26 +1,70 @@
-"""Gate Pages uploads on the bytes of the reviewed public Hansan demo."""
+"""Fail closed on unreviewed public game files before staging Pages.
 
+V320 is the exact three-act pack independently inspected on 2026-12-27.
+The reviewed baseline still has unused later-game resources; this gate
+does not certify that they were removed. Replace hashes only after
+independent examination of the next actual export.
+"""
 import hashlib
+import json
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "41685006da7ddbb5809b3251b8923862d89f4226d891eba452e201a1aa0f8924"
-FORBIDDEN = ("hansan-test", "hansan-cjk-qa",
-             ".github/hansan-v189-release-patches", ".github/hansan-v190-release-patches")
-
-OFFLINE_WEB_BUILDS = ("myeongnyang-demo", "myeongnyang-test", "noryang-demo", "noryang-test", "hike-test")
-
-root = Path(sys.argv[1])
-for relative in OFFLINE_WEB_BUILDS:
-    if (root / relative).exists():
-        raise SystemExit(f"Retired web build path present: {relative}")
-for relative in FORBIDDEN:
-    if (root / relative).exists():
-        raise SystemExit(f"Private Hansan build path present: {relative}")
-pack = root / "hansan-demo" / "index.pck"
-with pack.open("rb") as stream:
-    if hashlib.file_digest(stream, "sha256").hexdigest() != ALLOWED_PCK_SHA256:
-        raise SystemExit("Hansan pack has not passed public-scope content review")
-for path in root.rglob("*.pck"):
-    if "hansan" in path.relative_to(root).as_posix().casefold() and path != pack:
-        raise SystemExit(f"Unexpected Hansan pack: {path}")
+ALLOWED_PCK_SHA256 = "903082331341b33d27f91855967e53ed4a1c09ea5c1e4ee9be207ad0331b8089"
+ALLOWED_WASM_SHA256 = "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
+SCOPE = "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)"
+SITE_FILES = {".nojekyll", "index.html"} | {
+    "hansan-demo/" + name for name in (
+        ".nojekyll", "RELEASE.json", "index.apple-touch-icon.png",
+        "index.audio.position.worklet.js", "index.audio.worklet.js", "index.html",
+        "index.icon.png", "index.js", "index.pck", "index.png", "index.wasm",
+    )
+}
+# Existing QA scripts are repository metadata, not Pages content.
+METADATA_FILES = {
+    ".github/scripts/mn-b44-live-web-smoke.mjs",
+    ".github/scripts/mn_browser_full_smoke.py",
+    ".github/scripts/mn_make_public_demo_from_pack.gd",
+    ".github/scripts/mn_pck_inspect.gd",
+    ".github/scripts/verify_public_hansan.py",
+    ".github/workflows/deploy-hansan-v178.yml",
+    ".github/workflows/mn-b44-browser-full-smoke.yml",
+    ".github/workflows/mn-b44-live-browser-qa.yml",
+    ".github/workflows/mn-public-demo-pck-probe.yml",
+    ".github/workflows/v120-live-audio-smoke.yml",
+}
+def check(root):
+    files = set()
+    for p in root.iterdir():
+        if p.name == ".git":
+            continue
+        for entry in (p, *p.rglob("*")) if p.is_dir() else (p,):
+            rel = entry.relative_to(root).as_posix()
+            if entry.is_symlink():
+                raise SystemExit(f"Unexpected symlink: {rel}")
+            if entry.is_file():
+                files.add(rel)
+            elif not entry.is_dir():
+                raise SystemExit(f"Unexpected entry: {rel}")
+    extra = files - SITE_FILES - METADATA_FILES
+    if extra:
+        raise SystemExit(f"Unreviewed public files: {sorted(extra)}")
+    missing = SITE_FILES - files
+    if missing:
+        raise SystemExit(f"Missing reviewed public files: {sorted(missing)}")
+    demo = root / "hansan-demo"
+    manifest = json.loads((demo / "RELEASE.json").read_text(encoding="utf-8"))
+    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V320", "demo", "8ebba4d", SCOPE):
+        raise SystemExit("Unexpected public release manifest")
+    for name, expected, label in (
+        ("index.pck", ALLOWED_PCK_SHA256, "pck"),
+        ("index.wasm", ALLOWED_WASM_SHA256, "wasm"),
+    ):
+        path = demo / name
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != expected or manifest.get(label + "_sha256") != expected or manifest.get(label + "_bytes") != path.stat().st_size:
+            raise SystemExit(f"Unreviewed or inconsistent {name}")
+    print("PUBLIC_V320_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
+if __name__ == "__main__":
+    check(Path(sys.argv[1]))
