@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V320",
+  "build": "V322",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "8ebba4d",
-  "note": "V320 rebuild: new first minute (brush tracing), new scenes in chapter 1, new signal-game music, patrol-fight fix. Farm and mini-game cards are not in the demo. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_MINIS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium without errors.",
-  "pck_bytes": 101648840,
-  "pck_sha256": "903082331341b33d27f91855967e53ed4a1c09ea5c1e4ee9be207ad0331b8089",
+  "source_commit": "9c48aad",
+  "note": "V322 rebuild: loading screen restored, act-end scenes show the original stranger art again (it was dropped by the demo cut), unused later-chapter art removed. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium without errors.",
+  "pck_bytes": 100801452,
+  "pck_sha256": "c5b5693c9fe423a65c7fe9fe352a01790dd91af44d779b26a1a789beadccf3c2",
   "wasm_bytes": 39509339,
   "wasm_sha256": "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
 }

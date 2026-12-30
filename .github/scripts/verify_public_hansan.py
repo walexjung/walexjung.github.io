@@ -1,8 +1,8 @@
 """Fail closed on unreviewed public game files before staging Pages.
 
-V320 is the exact three-act pack independently inspected on 2026-12-27.
-The reviewed baseline still has unused later-game resources; this gate
-does not certify that they were removed. Replace hashes only after
+V322 is the exact three-act pack inspected on 2026-12-31: acts 1-1 to 1-3,
+nine rooms, no later-chapter backgrounds, objects or mini-game art. Later-game
+scripts are still inside. Replace hashes only after
 independent examination of the next actual export.
 """
 import hashlib
@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "903082331341b33d27f91855967e53ed4a1c09ea5c1e4ee9be207ad0331b8089"
+ALLOWED_PCK_SHA256 = "c5b5693c9fe423a65c7fe9fe352a01790dd91af44d779b26a1a789beadccf3c2"
 ALLOWED_WASM_SHA256 = "7eda98958eb09135a1acb54a4323a00b1a55af1997f15fa1cdc2b93e3df46656"
 SCOPE = "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)"
 SITE_FILES = {".nojekyll", "index.html"} | {
@@ -54,7 +54,7 @@ def check(root):
         raise SystemExit(f"Missing reviewed public files: {sorted(missing)}")
     demo = root / "hansan-demo"
     manifest = json.loads((demo / "RELEASE.json").read_text(encoding="utf-8"))
-    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V320", "demo", "8ebba4d", SCOPE):
+    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V322", "demo", "9c48aad", SCOPE):
         raise SystemExit("Unexpected public release manifest")
     for name, expected, label in (
         ("index.pck", ALLOWED_PCK_SHA256, "pck"),
@@ -65,6 +65,8 @@ def check(root):
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         if digest != expected or manifest.get(label + "_sha256") != expected or manifest.get(label + "_bytes") != path.stat().st_size:
             raise SystemExit(f"Unreviewed or inconsistent {name}")
-    print("PUBLIC_V320_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
+    if "hansan-loading" not in (demo / "index.html").read_text(encoding="utf-8"):
+        raise SystemExit("Loading screen missing from index.html")
+    print("PUBLIC_V322_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
 if __name__ == "__main__":
     check(Path(sys.argv[1]))
