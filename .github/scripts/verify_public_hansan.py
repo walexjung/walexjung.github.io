@@ -11,14 +11,14 @@ import json
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "ef5a2b2a90870238941b13079f5c93e70a02964c6e200cf48fc68a1d123dcf72"
+ALLOWED_PCK_SHA256 = "fcfd6971a6ff1fe73d4e756ee0571370d2ac4a1abe64bc995f9aea91245ac763"
 ALLOWED_WASM_SHA256 = "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 SCOPE = "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)"
 SITE_FILES = {".nojekyll", "index.html"} | {
     "hansan-demo/" + name for name in (
         ".nojekyll", "RELEASE.json", "index.apple-touch-icon.png",
         "index.audio.position.worklet.js", "index.audio.worklet.js", "index.html",
-        "index.icon.png", "index.js", "index.pck.part0", "index.pck.part1", "index.png", "index.wasm",
+        "index.icon.png", "index.js", "index.pck.part0", "index.pck.part1", "index.pck.part2", "index.png", "index.wasm",
     )
 }
 # Existing QA scripts are repository metadata, not Pages content.
@@ -55,18 +55,18 @@ def check(root):
         raise SystemExit(f"Missing reviewed public files: {sorted(missing)}")
     demo = root / "hansan-demo"
     manifest = json.loads((demo / "RELEASE.json").read_text(encoding="utf-8"))
-    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V347", "demo", "6e27b11", SCOPE):
+    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V348", "demo", "26f1b41", SCOPE):
         raise SystemExit("Unexpected public release manifest")
     for name, expected, label in (
         ("index.pck", ALLOWED_PCK_SHA256, "pck"),
         ("index.wasm", ALLOWED_WASM_SHA256, "wasm"),
     ):
-        data = b"".join(p.read_bytes() for p in ([demo / f"{name}.part0", demo / f"{name}.part1"] if label == "pck" else [demo / name]))
+        data = b"".join(p.read_bytes() for p in ([demo / f"{name}.part0", demo / f"{name}.part1", demo / f"{name}.part2"] if label == "pck" else [demo / name]))
         digest = hashlib.sha256(data).hexdigest()
         if digest != expected or manifest.get(label + "_sha256") != expected or manifest.get(label + "_bytes") != len(data):
             raise SystemExit(f"Unreviewed or inconsistent {name}")
     if "hansan-loading" not in (demo / "index.html").read_text(encoding="utf-8"):
         raise SystemExit("Loading screen missing from index.html")
-    print("PUBLIC_V347_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
+    print("PUBLIC_V348_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
 if __name__ == "__main__":
     check(Path(sys.argv[1]))
