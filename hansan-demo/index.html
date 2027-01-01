@@ -115,6 +115,13 @@ body {
 @keyframes hlbob{from{transform:translateY(0)}to{transform:translateY(calc(-2*var(--u)))}}
 @media (prefers-reduced-motion:reduce){#hl-ship{animation:none}}
 </style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한산: 난중일기">
+<style>
+#hpf{display:none;position:fixed;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));z-index:50;box-sizing:border-box;padding:14px 16px;border:1px solid #d5b66e;border-radius:8px;background:#18252d;color:#f0e4c4;font:600 16px/1.5 sans-serif;text-align:center;word-break:keep-all}
+@media (orientation:portrait){#hpf.on{display:block}}
+</style>
 </head>
 	<body>
 		<canvas id="canvas">
@@ -299,6 +306,36 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	</body>
+	<button id="hpf" type="button"></button>
+<script id="hansan-phone-full">
+(function(){
+ const ua=navigator.userAgent,iphone=/iPhone|iPod/.test(ua),phone=iphone||/Android/.test(ua);
+ if(!phone)return;
+ const el=document.documentElement,ask=el.requestFullscreen||el.webkitRequestFullscreen,box=document.getElementById('hpf');
+ const now=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const alone=navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches;
+ const can=!!ask&&!iphone,lang=(navigator.language||'en').toLowerCase();
+ const pick=(ko,en,cn,tw)=>lang.startsWith('ko')?ko:/^zh-(tw|hk|hant)/.test(lang)?tw:lang.startsWith('zh')?cn:en;
+ const turn=pick('휴대폰을 옆으로 돌리면 크게 보입니다.','Turn your phone sideways for a bigger view.','把手机横过来，画面更大。','把手機橫過來，畫面更大。');
+ function text(full){
+  box.textContent=full?pick('여기를 누르면 전체 화면으로 합니다.','Tap here to play in full screen.','点这里全屏游玩。','點這裡全螢幕遊玩。')
+   :iphone&&!alone?turn+pick(' 주소창까지 없애려면 공유 버튼에서 ‘홈 화면에 추가’를 고른 뒤 그 아이콘으로 여세요.',' To hide the address bar, choose Share, then Add to Home Screen, and open it from there.',' 想隐藏地址栏，请点分享，选“添加到主屏幕”，再从图标打开。',' 想隱藏網址列，請點分享，選「加入主畫面」，再從圖示打開。'):turn;
+ }
+ text(can);box.classList.add('on');
+ let tried=false,busy=false;
+ async function go(){
+  if(!can||busy||now())return;
+  busy=true;
+  try{await ask.call(el,{navigationUI:'hide'});tried=true;try{await screen.orientation.lock('landscape');}catch(e){}}
+  catch(e){if(e&&e.name!=='NotAllowedError'||!navigator.userActivation||navigator.userActivation.isActive){tried=true;text(false);}}      // 앱 안 브라우저처럼 막힌 곳
+  busy=false;
+ }
+ box.addEventListener('click',go);
+ for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,function(){text(can&&!now());});
+ // 처음 한 번만 저절로. 손님이 스스로 빠져나오면 다시 강요하지 않고, 세로 화면의 버튼으로 되돌아올 수 있게 한다
+ for(const t of ['touchend','pointerup','click'])window.addEventListener(t,function(){if(!tried)go();},{capture:true,passive:true});
+})();
+</script>
+</body>
 </html>
 
