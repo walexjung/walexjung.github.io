@@ -1,6 +1,6 @@
 """Fail closed on unreviewed public game files before staging Pages.
 
-V349 is the exact three-act pack inspected on 2027-01-02: acts 1-1 to 1-3,
+V350 is the exact three-act pack inspected on 2027-01-02: acts 1-1 to 1-3,
 nine rooms, no later-chapter backgrounds, objects or mini-game art. Farm, voyage and
 Busanpo code was removed; other later-game scripts are still inside. The pack is over
 GitHub's 100 MB file limit, so it is stored in three parts; the hash is of the joined pack. Replace hashes only after
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "4c9e3ff490404a6afcf173a7ebf5d0e55b7355c6ab1deb8fe581a92b16d59a7a"
+ALLOWED_PCK_SHA256 = "5a10526f0254b3b3d45803767d59fc5f994725d9ade93e595a931e09d15fc2aa"
 ALLOWED_WASM_SHA256 = "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 SCOPE = "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)"
 SITE_FILES = {".nojekyll", "index.html"} | {
@@ -55,7 +55,7 @@ def check(root):
         raise SystemExit(f"Missing reviewed public files: {sorted(missing)}")
     demo = root / "hansan-demo"
     manifest = json.loads((demo / "RELEASE.json").read_text(encoding="utf-8"))
-    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V349", "demo", "fb6cd02", SCOPE):
+    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V350", "demo", "c8210e8", SCOPE):
         raise SystemExit("Unexpected public release manifest")
     for name, expected, label in (
         ("index.pck", ALLOWED_PCK_SHA256, "pck"),
@@ -67,6 +67,6 @@ def check(root):
             raise SystemExit(f"Unreviewed or inconsistent {name}")
     if "hansan-loading" not in (demo / "index.html").read_text(encoding="utf-8"):
         raise SystemExit("Loading screen missing from index.html")
-    print("PUBLIC_V349_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
+    print("PUBLIC_V350_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
 if __name__ == "__main__":
     check(Path(sys.argv[1]))

@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V349",
+  "build": "V350",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "fb6cd02",
-  "note": "V349 rebuild, Godot 4.7.2 export template. New since V348: evening suppers at the end of each farm day, clearer farm labels and button spacing, a faster dream duel (dash cut after a parry, air combo), sounds on the round command menu. Phone full screen kept. The South Sea voyage and four later-chapter games stay locked and their code and art are left out. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages (supper included), DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium. The pack is stored in three parts.",
-  "pck_bytes": 125395856,
-  "pck_sha256": "4c9e3ff490404a6afcf173a7ebf5d0e55b7355c6ab1deb8fe581a92b16d59a7a",
+  "source_commit": "c8210e8",
+  "note": "V350 rebuild, Godot 4.7.2 export template. New since V349: on a gamepad, B now closes the farm notice. No new text. Scope unchanged. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium. The pack is stored in three parts.",
+  "pck_bytes": 125396016,
+  "pck_sha256": "5a10526f0254b3b3d45803767d59fc5f994725d9ade93e595a931e09d15fc2aa",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
   "pck_parts": [
