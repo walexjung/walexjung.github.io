@@ -1,12 +1,16 @@
 {
   "game": "한산: 난중일기",
-  "build": "V324",
+  "build": "V347",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "62cc199",
-  "note": "V324 rebuild from merged main, Godot 4.7.2 export template. Pack listing compared with the V322 pack: 1,791 files in both, no file added, farm/voyage code and its text removed (farm.gd is now an empty stub). Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium without errors.",
-  "pck_bytes": 100727468,
-  "pck_sha256": "3a0ce93d174c7574cc550c92d444eec47ef8aa9cbce69c03ddd7c8b86ea762c8",
+  "source_commit": "6e27b11",
+  "note": "V347 rebuild, Godot 4.7.2 export template. New since V324: Yi Sun-sin's dream duel at the start of act 1-1, new fight art and moves in act 1-3, gamepad support. Pack listing compared with the V324 pack: added files are only the duel, fight art, two music tracks and gamepad code. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_MINIS FAILURES 0 (now includes the duel), SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium without errors. The pack is stored in two parts.",
+  "pck_bytes": 108472684,
+  "pck_sha256": "ef5a2b2a90870238941b13079f5c93e70a02964c6e200cf48fc68a1d123dcf72",
   "wasm_bytes": 39514754,
-  "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+  "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
+  "pck_parts": [
+    "index.pck.part0",
+    "index.pck.part1"
+  ]
 }

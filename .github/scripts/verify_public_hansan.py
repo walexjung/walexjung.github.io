@@ -1,8 +1,9 @@
 """Fail closed on unreviewed public game files before staging Pages.
 
-V324 is the exact three-act pack inspected on 2027-01-01: acts 1-1 to 1-3,
-nine rooms, no later-chapter backgrounds, objects or mini-game art. Farm and voyage
-code was removed; other later-game scripts are still inside. Replace hashes only after
+V347 is the exact three-act pack inspected on 2027-01-01: acts 1-1 to 1-3,
+nine rooms, no later-chapter backgrounds, objects or mini-game art. Farm, voyage and
+Busanpo code was removed; other later-game scripts are still inside. The pack is over
+GitHub's 100 MB file limit, so it is stored in two parts; the hash is of the joined pack. Replace hashes only after
 independent examination of the next actual export.
 """
 import hashlib
@@ -10,14 +11,14 @@ import json
 import sys
 from pathlib import Path
 
-ALLOWED_PCK_SHA256 = "3a0ce93d174c7574cc550c92d444eec47ef8aa9cbce69c03ddd7c8b86ea762c8"
+ALLOWED_PCK_SHA256 = "ef5a2b2a90870238941b13079f5c93e70a02964c6e200cf48fc68a1d123dcf72"
 ALLOWED_WASM_SHA256 = "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
 SCOPE = "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)"
 SITE_FILES = {".nojekyll", "index.html"} | {
     "hansan-demo/" + name for name in (
         ".nojekyll", "RELEASE.json", "index.apple-touch-icon.png",
         "index.audio.position.worklet.js", "index.audio.worklet.js", "index.html",
-        "index.icon.png", "index.js", "index.pck", "index.png", "index.wasm",
+        "index.icon.png", "index.js", "index.pck.part0", "index.pck.part1", "index.png", "index.wasm",
     )
 }
 # Existing QA scripts are repository metadata, not Pages content.
@@ -54,19 +55,18 @@ def check(root):
         raise SystemExit(f"Missing reviewed public files: {sorted(missing)}")
     demo = root / "hansan-demo"
     manifest = json.loads((demo / "RELEASE.json").read_text(encoding="utf-8"))
-    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V324", "demo", "62cc199", SCOPE):
+    if (manifest.get("build"), manifest.get("type"), manifest.get("source_commit"), manifest.get("scope")) != ("V347", "demo", "6e27b11", SCOPE):
         raise SystemExit("Unexpected public release manifest")
     for name, expected, label in (
         ("index.pck", ALLOWED_PCK_SHA256, "pck"),
         ("index.wasm", ALLOWED_WASM_SHA256, "wasm"),
     ):
-        path = demo / name
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != expected or manifest.get(label + "_sha256") != expected or manifest.get(label + "_bytes") != path.stat().st_size:
+        data = b"".join(p.read_bytes() for p in ([demo / f"{name}.part0", demo / f"{name}.part1"] if label == "pck" else [demo / name]))
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != expected or manifest.get(label + "_sha256") != expected or manifest.get(label + "_bytes") != len(data):
             raise SystemExit(f"Unreviewed or inconsistent {name}")
     if "hansan-loading" not in (demo / "index.html").read_text(encoding="utf-8"):
         raise SystemExit("Loading screen missing from index.html")
-    print("PUBLIC_V324_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
+    print("PUBLIC_V347_BASELINE_OK: exact reviewed PCK/WASM, three-act manifest, no additional files")
 if __name__ == "__main__":
     check(Path(sys.argv[1]))
