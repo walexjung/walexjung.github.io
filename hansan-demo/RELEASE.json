@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V355",
+  "build": "V357",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "c5ea1a18",
-  "note": "V355, Godot 4.7.2 export template. New since V352: Harbor Defense, a new battery game at the end of act 1-1 (ten stages, four special attacks); easier Korean, English and Chinese text in the mini-games; sound effects now fall back to the music path on devices where short sounds are blocked. Scope unchanged: the act 2-3 card game is an empty stub and its two music tracks are left out. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, file list compared with V352 (only Harbor Defense files and the stub added). The pack is stored in three parts.",
-  "pck_bytes": 134129388,
-  "pck_sha256": "f36369a8f75c4af6c06f8de9c0f2863ec5d1f60307b286da9e4e5bb2bd90e77a",
+  "source_commit": "e4c64ed5",
+  "note": "V357, Godot 4.7.2 export template. New since V355: separate background music for Harbor Defense, the farm and the mountain-path fight; the Joseon sword in Yi Sun-sin's special-attack art; louder button sounds in the mini-games; easier Korean, English and Chinese text. Scope unchanged: the act 2-3 card game is an empty stub, and its art and the music of games outside the demo are left out. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, file list compared with V355. The pack is stored in three parts.",
+  "pck_bytes": 136751424,
+  "pck_sha256": "178f11517e5761e07dfdf6e5b2149d4f1b4f635073b14036d67fc6fa7fc542fe",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
   "pck_parts": [
