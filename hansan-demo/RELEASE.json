@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V352",
+  "build": "V355",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "6130d50",
-  "note": "V352 rebuild, Godot 4.7.2 export template. New since V350: sea events in the farm now have buttons, well labels sit on the wells, a second well opens with the south field, cleaner channel art, loading title no longer overlaps on iPad. Scope unchanged. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, file list identical to V350, opened in Chromium. The pack is stored in three parts.",
-  "pck_bytes": 125425968,
-  "pck_sha256": "07116796772491f7af6a7cde3ec98bb6636ef9fc5296a5a5ed9433b6b7c6bb7c",
+  "source_commit": "c5ea1a18",
+  "note": "V355, Godot 4.7.2 export template. New since V352: Harbor Defense, a new battery game at the end of act 1-1 (ten stages, four special attacks); easier Korean, English and Chinese text in the mini-games; sound effects now fall back to the music path on devices where short sounds are blocked. Scope unchanged: the act 2-3 card game is an empty stub and its two music tracks are left out. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, file list compared with V352 (only Harbor Defense files and the stub added). The pack is stored in three parts.",
+  "pck_bytes": 134129388,
+  "pck_sha256": "f36369a8f75c4af6c06f8de9c0f2863ec5d1f60307b286da9e4e5bb2bd90e77a",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
   "pck_parts": [
