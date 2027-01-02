@@ -1,12 +1,12 @@
 {
   "game": "한산: 난중일기",
-  "build": "V350",
+  "build": "V352",
   "type": "demo",
   "scope": "Chapter 1, acts 1–3, 9 rooms, 4 selectable languages (ko, en, zh_CN, zh_TW; six more listed as TBD), opening included (web-sized)",
-  "source_commit": "c8210e8",
-  "note": "V350 rebuild, Godot 4.7.2 export template. New since V349: on a gamepad, B now closes the farm notice. No new text. Scope unchanged. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, opened in Chromium. The pack is stored in three parts.",
-  "pck_bytes": 125396016,
-  "pck_sha256": "5a10526f0254b3b3d45803767d59fc5f994725d9ade93e595a931e09d15fc2aa",
+  "source_commit": "6130d50",
+  "note": "V352 rebuild, Godot 4.7.2 export template. New since V350: sea events in the farm now have buttons, well labels sit on the wells, a second well opens with the south field, cleaner channel art, loading title no longer overlaps on iPad. Scope unchanged. Checked: demo full play ko/en/zh_CN/zh_TW FAILURES 0, DEMO_FARM FAILURES 0 in four languages, DEMO_MINIS FAILURES 0, SHADOW_SHOTS FAILURES 0, V170_DEMO_PACK_FAILURES 0, DEMO_CJK_PACK_OK, file list identical to V350, opened in Chromium. The pack is stored in three parts.",
+  "pck_bytes": 125425968,
+  "pck_sha256": "07116796772491f7af6a7cde3ec98bb6636ef9fc5296a5a5ed9433b6b7c6bb7c",
   "wasm_bytes": 39514754,
   "wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
   "pck_parts": [
